@@ -425,11 +425,13 @@ class EditorController extends ChangeNotifier {
   }
 
   /// Xoá vật thể: [mask] theo kích thước ảnh xem trước (255 = xoá).
+  ///
+  /// Làm trực tiếp trên ảnh nền, **không** nướng công thức: các thanh trượt
+  /// làm đẹp/màu đang kéo vẫn giữ nguyên (xoá mụn rồi mịn da tiếp được).
   Future<void> applyInpaint(Uint8List previewMask) async {
     final b = base;
     if (b == null) return;
-    await flatten();
-    final src = base!;
+    final src = b;
     _setLoading(true, 'Đang xoá…');
     try {
       checkpoint();

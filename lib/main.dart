@@ -12,16 +12,16 @@ void main() {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.light),
   );
-  runApp(const AnhXinhApp());
+  runApp(const XiTuApp());
 }
 
-class AnhXinhApp extends StatelessWidget {
-  const AnhXinhApp({super.key});
+class XiTuApp extends StatelessWidget {
+  const XiTuApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Ảnh Xinh',
+      title: 'XiTu',
       debugShowCheckedModeBanner: false,
       theme: appTheme(),
       home: HomeScreen(

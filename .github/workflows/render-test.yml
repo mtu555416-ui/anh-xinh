@@ -1,0 +1,71 @@
+name: Render test
+
+# Chạy pipeline trên ảnh thật + chụp giao diện, đẩy PNG lên nhánh `render-output`
+# để xem mà không cần tải artifact.
+on:
+  push:
+    branches: [main, master]
+    paths: [lib/**, shaders/**, test/**, pubspec.yaml, .github/workflows/render-test.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-test
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.47.9"
+          cache: true
+
+      - run: flutter pub get
+
+      - run: mkdir -p test/output
+
+      - name: Chạy test (không dừng khi fail để vẫn có ảnh)
+        id: test
+        continue-on-error: true
+        run: |
+          flutter test --reporter expanded test/render_test.dart 2>&1 | tee test/output/render.log
+          flutter test --reporter expanded test/ui_test.dart 2>&1 | tee test/output/ui.log
+        env:
+          FLUTTER_ROOT: ${{ env.FLUTTER_ROOT }}
+
+      - run: ls -R test/output | head -120
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-output-${{ github.run_number }}
+          path: test/output
+
+      - name: Đẩy lên nhánh render-output
+        run: |
+          set -e
+          SHA=$(git rev-parse --short HEAD)
+          rm -rf /tmp/out && mkdir -p /tmp/out && cp -r test/output/. /tmp/out/
+          git config user.name "render-bot"
+          git config user.email "render-bot@users.noreply.github.com"
+          git fetch origin render-output || true
+          if git show-ref --quiet refs/remotes/origin/render-output; then
+            git checkout -B render-output origin/render-output
+          else
+            git checkout --orphan render-output
+            git rm -rf -q . || true
+          fi
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          mkdir -p "run-${{ github.run_number }}-$SHA"
+          cp -r /tmp/out/. "run-${{ github.run_number }}-$SHA/"
+          echo "run-${{ github.run_number }}-$SHA" > LATEST
+          git add -A
+          git commit -q -m "render output run ${{ github.run_number }} ($SHA)" || echo "nothing to commit"
+          git push -f origin render-output

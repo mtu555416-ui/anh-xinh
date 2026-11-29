@@ -1,5 +1,5 @@
 name: anh_xinh
-description: Ảnh Xinh — app chỉnh ảnh và làm đẹp chạy hoàn toàn trên máy.
+description: XiTu — app chỉnh ảnh và làm đẹp chạy hoàn toàn trên máy.
 publish_to: none
 version: 0.1.0+1
 
@@ -20,6 +20,8 @@ dependencies:
 
 dev_dependencies:
   flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
 
 flutter:
   uses-material-design: true

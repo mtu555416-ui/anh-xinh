@@ -20,7 +20,7 @@ fi
 
 MANIFEST=android/app/src/main/AndroidManifest.xml
 # Tên app hiển thị.
-sed -i -E 's/android:label="[^"]*"/android:label="Ảnh Xinh"/' "$MANIFEST"
+sed -i -E 's/android:label="[^"]*"/android:label="XiTu"/' "$MANIFEST"
 # Quyền ghi thư viện ảnh trên Android 9 trở xuống (gal); Android 10+ không cần.
 if ! grep -q 'WRITE_EXTERNAL_STORAGE' "$MANIFEST"; then
   sed -i 's#<application#<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <application#' "$MANIFEST"

@@ -79,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               const SizedBox(height: 24),
               const Text(
-                'Ảnh Xinh',
+                'XiTu',
                 style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: Ui.textHi, letterSpacing: -0.5),
               ),
               const SizedBox(height: 6),

@@ -47,19 +47,19 @@ jobs:
         run: flutter build apk --release
 
       - name: Đổi tên file
-        run: cp build/app/outputs/flutter-apk/app-release.apk anh-xinh-${{ github.run_number }}.apk
+        run: cp build/app/outputs/flutter-apk/app-release.apk xitu-${{ github.run_number }}.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: anh-xinh-apk
-          path: anh-xinh-${{ github.run_number }}.apk
+          name: xitu-apk
+          path: xitu-${{ github.run_number }}.apk
 
       # Đưa APK lên mục Releases để tải thẳng từ điện thoại, không cần đăng nhập.
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Ảnh Xinh build ${{ github.run_number }}
-          files: anh-xinh-${{ github.run_number }}.apk
+          name: XiTu build ${{ github.run_number }}
+          files: xitu-${{ github.run_number }}.apk
           body: |
             APK bản debug-signed (cài trực tiếp trên Android, cho phép "cài từ nguồn không xác định").
             Flutter ${{ github.event.inputs.flutter_version || '3.47.9' }}.

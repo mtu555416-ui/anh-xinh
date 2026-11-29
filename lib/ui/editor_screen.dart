@@ -25,16 +25,19 @@ import 'widgets/preview_canvas.dart';
 enum EditorTab { quick, filter, adjust, beauty, reshape, makeup, text, sticker, frame, crop, background, eraser, ai }
 
 class EditorScreen extends StatefulWidget {
-  const EditorScreen({super.key, required this.controller, this.generative});
+  const EditorScreen({super.key, required this.controller, this.generative, this.initialTab = EditorTab.quick});
   final EditorController controller;
   final GenerativeService? generative;
+
+  /// Tab mở đầu (dùng cho ảnh chụp giao diện trong test).
+  final EditorTab initialTab;
 
   @override
   State<EditorScreen> createState() => _EditorScreenState();
 }
 
 class _EditorScreenState extends State<EditorScreen> {
-  EditorTab _tab = EditorTab.quick;
+  late EditorTab _tab = widget.initialTab;
   bool _blemishMode = false;
   bool _showFaces = false;
 
@@ -157,7 +160,7 @@ class _EditorScreenState extends State<EditorScreen> {
       final bytes = await ImageIO.encode(img, quality: 95);
       img.dispose();
       await ImageIO.saveToGallery(bytes);
-      messenger.showSnackBar(const SnackBar(content: Text('Đã lưu vào thư viện ảnh (album Ảnh Xinh).')));
+      messenger.showSnackBar(const SnackBar(content: Text('Đã lưu vào thư viện ảnh (album XiTu).')));
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('Không lưu được: $e')));
     } finally {

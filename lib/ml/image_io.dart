@@ -42,10 +42,20 @@ class ImageIO {
   static Future<String> writeTemp(ui.Image image, {String name = 'work', bool png = false, int quality = 92}) async {
     final rgba = await rgbaFromImage(image);
     final bytes = await compute(_encode, _EncodeJob(rgba, image.width, image.height, png, quality));
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/anhxinh-$name-${DateTime.now().millisecondsSinceEpoch}.${png ? 'png' : 'jpg'}');
+    final dir = await _tempDir();
+    final file = File('${dir.path}/xitu-$name-${DateTime.now().millisecondsSinceEpoch}.${png ? 'png' : 'jpg'}');
     await file.writeAsBytes(bytes, flush: true);
     return file.path;
+  }
+
+  /// path_provider là plugin; khi không có (chạy thử trên máy tính, `flutter test`)
+  /// dùng thư mục tạm của hệ thống.
+  static Future<Directory> _tempDir() async {
+    try {
+      return await getTemporaryDirectory();
+    } catch (_) {
+      return Directory.systemTemp;
+    }
   }
 
   static Future<Uint8List> encode(ui.Image image, {bool png = false, int quality = 95}) async {
@@ -59,7 +69,7 @@ class ImageIO {
       final ok = await Gal.requestPermission();
       if (!ok) throw const GalleryPermissionDenied();
     }
-    await Gal.putImageBytes(bytes, album: 'Ảnh Xinh', name: 'anhxinh-${DateTime.now().millisecondsSinceEpoch}');
+    await Gal.putImageBytes(bytes, album: 'XiTu', name: 'xitu-${DateTime.now().millisecondsSinceEpoch}');
   }
 }
 

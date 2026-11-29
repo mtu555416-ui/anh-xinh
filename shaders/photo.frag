@@ -110,18 +110,26 @@ float skinMask(vec3 c) {
   return mcb * mcr * my;
 }
 
+// Một ê-líp mặt: 1 trong lòng, 0 ngoài, mép mềm.
+float oneFace(vec2 uv, vec4 f, float on) {
+  vec2 d = (uv - f.xy) / max(f.zw, vec2(1e-4));
+  return on * (1.0 - smoothstep(0.75, 1.15, length(d)));
+}
+
 float faceMask(vec2 uv) {
-  float count = uG.x;
-  float m = 0.0;
-  vec4 faces[4] = vec4[4](uFace0, uFace1, uFace2, uFace3);
-  for (int i = 0; i < 4; i++) {
-    vec4 f = faces[i];
-    float on = (float(i) < count && f.z > 0.0) ? 1.0 : 0.0;
-    vec2 d = (uv - f.xy) / max(f.zw, vec2(1e-4));
-    float t = length(d);
-    m = max(m, on * (1.0 - smoothstep(0.75, 1.15, t)));
-  }
+  float n = uG.x;
+  float m = oneFace(uv, uFace0, (n > 0.5 && uFace0.z > 0.0) ? 1.0 : 0.0);
+  m = max(m, oneFace(uv, uFace1, (n > 1.5 && uFace1.z > 0.0) ? 1.0 : 0.0));
+  m = max(m, oneFace(uv, uFace2, (n > 2.5 && uFace2.z > 0.0) ? 1.0 : 0.0));
+  m = max(m, oneFace(uv, uFace3, (n > 3.5 && uFace3.z > 0.0) ? 1.0 : 0.0));
   return m;
+}
+
+// Cộng dồn một dải HSL: w = trọng số, hsl = (dh, ds, dl) của dải.
+// (Không dùng mảng: backend OpenGL ES của Impeller không hỗ trợ khởi tạo mảng.)
+void band(float h, float c, float wdt, vec3 hsl, inout vec4 acc) {
+  float w = bandWeight(h, c, wdt);
+  acc += vec4(w * hsl, w);
 }
 
 void main() {
@@ -226,25 +234,21 @@ void main() {
   {
     vec3 hsl = rgb2hsl(c);
     float h = hsl.x, s = hsl.y, l = hsl.z;
-    float hs[8] = float[8](uHsl0.x, uHsl0.w, uHsl1.z, uHsl2.y, uHsl3.x, uHsl3.w, uHsl4.z, uHsl5.y);
-    float ss[8] = float[8](uHsl0.y, uHsl1.x, uHsl1.w, uHsl2.z, uHsl3.y, uHsl4.x, uHsl4.w, uHsl5.z);
-    float ls[8] = float[8](uHsl0.z, uHsl1.y, uHsl2.x, uHsl2.w, uHsl3.z, uHsl4.y, uHsl5.x, uHsl5.w);
-    float centers[8] = float[8](0.0, 30.0, 60.0, 120.0, 180.0, 240.0, 285.0, 330.0);
-    float widths[8] = float[8](30.0, 30.0, 45.0, 45.0, 45.0, 45.0, 45.0, 45.0);
-    float sum = 0.0, dh = 0.0, ds = 0.0, dl = 0.0;
-    for (int i = 0; i < 8; i++) {
-      float w = bandWeight(h, centers[i], widths[i]);
-      sum += w;
-      dh += w * hs[i];
-      ds += w * ss[i];
-      dl += w * ls[i];
-    }
-    if (sum > 0.0) {
-      dh /= sum; ds /= sum; dl /= sum;
+    vec4 acc = vec4(0.0);
+    band(h, 0.0, 30.0, vec3(uHsl0.x, uHsl0.y, uHsl0.z), acc);
+    band(h, 30.0, 30.0, vec3(uHsl0.w, uHsl1.x, uHsl1.y), acc);
+    band(h, 60.0, 45.0, vec3(uHsl1.z, uHsl1.w, uHsl2.x), acc);
+    band(h, 120.0, 45.0, vec3(uHsl2.y, uHsl2.z, uHsl2.w), acc);
+    band(h, 180.0, 45.0, vec3(uHsl3.x, uHsl3.y, uHsl3.z), acc);
+    band(h, 240.0, 45.0, vec3(uHsl3.w, uHsl4.x, uHsl4.y), acc);
+    band(h, 285.0, 45.0, vec3(uHsl4.z, uHsl4.w, uHsl5.x), acc);
+    band(h, 330.0, 45.0, vec3(uHsl5.y, uHsl5.z, uHsl5.w), acc);
+    if (acc.w > 0.0) {
+      vec3 d = acc.xyz / acc.w;
       float strength = smoothstep(0.0, 0.25, s);   // xám không có sắc độ để đổi
-      h += dh * 45.0 * strength;
-      s = clamp(s * (1.0 + ds), 0.0, 1.0);
-      l = clamp(l + dl * 0.3 * strength, 0.0, 1.0);
+      h += d.x * 45.0 * strength;
+      s = clamp(s * (1.0 + d.y), 0.0, 1.0);
+      l = clamp(l + d.z * 0.3 * strength, 0.0, 1.0);
     }
     s = clamp(s * (1.0 + saturation), 0.0, 1.0);
     s = clamp(s + vibrance * (1.0 - s) * s * 2.0, 0.0, 1.0);
