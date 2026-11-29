@@ -74,18 +74,19 @@ tool/          check_core.dart, check_shaders.sh, prepare_android.sh
 
 ## Đã kiểm và chưa kiểm
 
-**Đã kiểm trong môi trường viết code** (Dart 3.13.7, mã nguồn Flutter 3.47.9 và các plugin đúng phiên bản):
+**Kiểm tự động trên GitHub Actions** (workflow **Render test**, chạy `flutter test` với Flutter 3.47.9 thật):
 
-- `flutter_lints` đầy đủ trên toàn bộ `lib/` và `tool/`: không lỗi, không cảnh báo.
-- `dart run tool/check_core.dart`: 47/47 phép kiểm lõi — JSON khứ hồi, đường cong đơn điệu, LUT (gốc giữ màu, đen trắng R=G=B), hình học mặt, chiều biến dạng của gọn mặt/to mắt/thon mũi, giới hạn đỉnh lưới, xoá vật thể lấp đúng màu, mặt nạ mềm, bố cục ghép phủ kín.
-- Hai shader biên dịch qua glslc với đúng cấu hình `impellerc` dùng (OpenGL, SPIR-V 1.0, tự gán location/binding).
+- `test/render_test.dart`: chạy **toàn bộ pipeline trên 3 ảnh chân dung thật** (`test/fixtures/`, mốc mặt tính sẵn theo định dạng ML Kit) với 18 biến thể — mịn da, trắng da, xoá quầng/răng/mắt, tạo hình, trang điểm, 2 bộ một chạm, filter, chỉnh màu, HSL, đường cong, tách tông, chữ + sticker + khung, xoá mụn một chạm, mịn da khi không có mặt. Mỗi biến thể ghi PNG, đo độ lệch so với gốc trong hộp mặt (phải > ngưỡng, nếu không coi là "không có tác dụng") và so **đường xem trước với đường xuất** (phải gần như trùng).
+- `test/ui_test.dart`: chụp 14 màn hình ở cỡ điện thoại 390×844 @3x (trang chủ, 9 tab editor, cắt, nền, xoá vật thể, ghép ảnh) với font thật.
+- Ảnh kết quả được đẩy lên nhánh `render-output` (thư mục `run-<số>-<commit>/`) để xem trực tiếp trên GitHub.
+- Ngoài ra: `flutter_lints` sạch trên `lib/`, `test/`, `tool/`; `dart run tool/check_core.dart` 47/47; hai shader biên dịch cho cả Impeller (Vulkan/GLES/Metal) **và** Skia (SkSL) — không dùng mảng hay vòng lặp có chỉ số động.
 
-**Chưa kiểm** — môi trường không có Flutter engine, không chạy được trên thiết bị:
+Những lỗi đã bắt được và sửa nhờ bộ test này: mịn da làm nhoè cả môi/mũi/mí mắt (nay tách tần số có giữ mép + mặt nạ vùng da khoét mắt/mày/môi/lỗ mũi), quầng thâm để lại ô chữ nhật, trắng răng ám xanh lên môi, kẻ mắt vẽ sai mí, màn Cắt/Xoá vật thể vẽ ảnh lệch nửa màn hình, `blur.frag` không nạp được trên Skia.
 
-- Toàn bộ giao diện và cử chỉ trên điện thoại thật. Lần build đầu rất có thể cần chỉnh.
-- Shader chạy thật trên Impeller (Android Vulkan/GLES, iOS Metal): cú pháp đã đúng, nhưng hành vi lấy mẫu texture và tốc độ cần xem trên máy.
-- Chất lượng làm đẹp/trang điểm trên ảnh thật — các hệ số (bán kính, cường độ) trong `warp.dart` và `face_stage.dart` được đặt theo kinh nghiệm, cần tinh chỉnh sau khi nhìn kết quả.
-- Độ chính xác đường viền ML Kit với ảnh nghiêng, nhiều mặt, mặt nhỏ.
+**Chưa kiểm trên thiết bị thật** (môi trường viết code không có điện thoại):
+
+- Cử chỉ chạm/kéo/phóng thật; tốc độ shader trên GPU điện thoại yếu.
+- Độ chính xác đường viền ML Kit với ảnh nghiêng, nhiều mặt, mặt nhỏ (test dùng mốc tính sẵn).
 - Bộ nhớ với ảnh 12 MP trên máy yếu: đã giới hạn 4096 px và tối đa 4 phiên bản ảnh nền.
 
 ## Giới hạn hiện tại

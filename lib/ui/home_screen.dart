@@ -73,17 +73,16 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: Ui.bg,
       body: Stack(
         children: [
-          // Ánh sáng ấm rất nhẹ phía trên để nền không phẳng lì.
-          const Positioned(
-            top: -140,
-            left: -60,
-            right: -60,
+          // Ánh sáng ấm rất nhẹ ở góc trên để nền không phẳng lì.
+          const Positioned.fill(
             child: IgnorePointer(
-              child: SizedBox(
-                height: 420,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(colors: [Color(0x33D9B36A), Color(0x00D9B36A)], radius: 0.7),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: Alignment(-0.7, -1.1),
+                    radius: 0.9,
+                    colors: [Color(0x2ED9B36A), Color(0x00D9B36A)],
+                    stops: [0.0, 1.0],
                   ),
                 ),
               ),

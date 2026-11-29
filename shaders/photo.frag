@@ -212,10 +212,14 @@ void main() {
   // ---- Vùng sáng/tối/trắng/đen theo độ sáng.
   {
     float l = luma(c);
+    // Vùng tối: nâng mạnh nhất ở tối-vừa (không kéo đen tuyền thành xám);
+    // vùng sáng: hạ mạnh nhất ở sáng-vừa, không chạm điểm trắng.
+    float sw = smoothstep(0.0, 0.10, l) * (1.0 - smoothstep(0.10, 0.55, l));
+    float hw = smoothstep(0.45, 0.80, l) * (1.0 - 0.5 * smoothstep(0.80, 1.0, l));
     float wh = smoothstep(0.5, 1.0, l);
     float sh = 1.0 - smoothstep(0.0, 0.5, l);
-    c += highlights * 0.35 * wh * (1.0 - l);
-    c += shadows * 0.35 * sh * (1.0 - l + 0.2);
+    c += highlights * 0.32 * hw;
+    c += shadows * 0.32 * sw;
     c += whites * 0.25 * wh * wh;
     c += blacks * 0.25 * sh * sh;
     c = clamp(c, 0.0, 1.0);
