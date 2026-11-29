@@ -176,7 +176,7 @@ class _MaskScreenState extends State<MaskScreen> {
                       if (_strokes.isEmpty) return;
                       setState(() => _strokes.last.points.add(_toImage(d.localFocalPoint, box)));
                     },
-                    child: CustomPaint(painter: _MaskPainter(widget.image, _initialImage, _strokes, _view(box), widget.maskColor)),
+                    child: CustomPaint(size: box, painter: _MaskPainter(widget.image, _initialImage, _strokes, _view(box), widget.maskColor)),
                   );
                 },
               ),

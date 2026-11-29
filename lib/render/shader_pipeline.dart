@@ -81,12 +81,13 @@ class PhotoUniforms {
     _v4(faces.length.clamp(0, 4).toDouble(), grainSeed, lutEnabled ? 1 : 0, curveEnabled ? 1 : 0);
   }
 
-  /// Ảnh theo thứ tự khai báo sampler: uImage, uBlur, uCurve, uLut.
-  void images(ui.Image image, ui.Image blur, ui.Image curve, ui.Image lut) {
+  /// Ảnh theo thứ tự khai báo sampler: uImage, uBlur, uCurve, uLut, uMask.
+  void images(ui.Image image, ui.Image blur, ui.Image curve, ui.Image lut, ui.Image mask) {
     shader.setImageSampler(0, image, filterQuality: ui.FilterQuality.low);
     shader.setImageSampler(1, blur, filterQuality: ui.FilterQuality.low);
     shader.setImageSampler(2, curve, filterQuality: ui.FilterQuality.low);
     shader.setImageSampler(3, lut, filterQuality: ui.FilterQuality.low);
+    shader.setImageSampler(4, mask, filterQuality: ui.FilterQuality.low);
   }
 }
 

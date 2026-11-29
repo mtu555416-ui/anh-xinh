@@ -17,6 +17,7 @@ import '../core/filters.dart';
 import '../core/recipe.dart';
 import 'face_stage.dart';
 import 'shader_pipeline.dart';
+import 'skin_mask.dart';
 import 'textures.dart';
 
 class PhotoRenderer extends ChangeNotifier {
@@ -35,6 +36,8 @@ class PhotoRenderer extends ChangeNotifier {
   String _curveKey = '';
   ui.Image? _lut;
   String _lutKey = '';
+  ui.Image? _mask;
+  bool _maskDirty = true;
 
   int _job = 0;
   bool _busy = false;
@@ -54,6 +57,9 @@ class PhotoRenderer extends ChangeNotifier {
     _base = image;
     _faces = faces;
     _dropStageA();
+    _mask?.dispose();
+    _mask = null;
+    _maskDirty = true;
     notifyListeners();
   }
 
@@ -66,7 +72,15 @@ class PhotoRenderer extends ChangeNotifier {
     _blur = null;
   }
 
-  static String _stageKey(EditRecipe r) => jsonEncode({'b': r.beauty.toJson(), 'm': r.makeup.toJson()});
+  /// Khoá của giai đoạn A: mọi tham số làm đẹp/trang điểm **trừ** mịn da và
+  /// trắng da (hai thứ đó làm trong shader, không cần dựng lại A).
+  static String _stageKey(EditRecipe r) {
+    final b = r.beauty.toJson()
+      ..remove('smooth')
+      ..remove('whiten')
+      ..remove('blemish');
+    return jsonEncode({'b': b, 'm': r.makeup.toJson()});
+  }
 
   bool _running = false;
   EditRecipe? _pending;
@@ -85,7 +99,10 @@ class PhotoRenderer extends ChangeNotifier {
   }
 
   bool _needsWork(EditRecipe recipe) =>
-      _stageKey(recipe) != _stageAKey || jsonEncode(recipe.adjust.toJson()['curves']) != _curveKey || recipe.filter.id != _lutKey;
+      _maskDirty ||
+      _stageKey(recipe) != _stageAKey ||
+      jsonEncode(recipe.adjust.toJson()['curves']) != _curveKey ||
+      recipe.filter.id != _lutKey;
 
   Future<void> _runLoop(EditRecipe first) async {
     _running = true;
@@ -111,6 +128,17 @@ class PhotoRenderer extends ChangeNotifier {
   Future<void> _run(EditRecipe recipe, int job) async {
     final base = _base;
     if (base == null) return;
+    if (_maskDirty) {
+      final m = await SkinMask.build(base.width, base.height, _faces) ?? await whiteImage();
+      if (job != _job) {
+        m.dispose();
+        return;
+      }
+      _mask?.dispose();
+      _mask = m;
+      _maskDirty = false;
+      notifyListeners();
+    }
     final curveKey = jsonEncode(recipe.adjust.toJson()['curves']);
     if (curveKey != _curveKey) {
       final tex = await imageFromRgba(buildCurveTexture(recipe.adjust.curves), 256, 1);
@@ -150,7 +178,7 @@ class PhotoRenderer extends ChangeNotifier {
       _stageAOwned = !identical(a, base);
       _stageAKey = key;
       notifyListeners();
-      final blur = await buildBlur(shaders, a);
+      final blur = await buildBlur(shaders, a, smoothingSigma(a.width, a.height, _faces));
       if (job != _job || !identical(a, _stageA)) {
         blur.dispose();
         return;
@@ -174,7 +202,8 @@ class PhotoRenderer extends ChangeNotifier {
     final blur = _blur ?? a;
     final curve = _curve;
     final lut = _lut;
-    if (curve == null || lut == null) {
+    final mask = _mask;
+    if (curve == null || lut == null || mask == null) {
       // Lần vẽ đầu tiên: chưa có texture phụ, vẽ tạm ảnh thô.
       canvas.drawImageRect(a, src, dst, Paint()..filterQuality = FilterQuality.medium);
       return;
@@ -192,7 +221,7 @@ class PhotoRenderer extends ChangeNotifier {
         extraGrain: def.grain,
         extraVignette: def.vignette,
       )
-      ..images(a, blur, curve, lut);
+      ..images(a, blur, curve, lut, mask);
     canvas.save();
     canvas.translate(dst.left, dst.top);
     canvas.scale(dst.width / base.width, dst.height / base.height);
@@ -209,7 +238,8 @@ class PhotoRenderer extends ChangeNotifier {
   }) async {
     final w = base.width, h = base.height;
     final a = await FaceStage.render(base: base, faces: faces, beauty: recipe.beauty, makeup: recipe.makeup);
-    final blur = (recipe.beauty.smooth > 0 || recipe.adjust.clarity != 0) ? await buildBlur(shaders, a) : a;
+    final blur = (recipe.beauty.smooth > 0 || recipe.adjust.clarity != 0) ? await buildBlur(shaders, a, smoothingSigma(w, h, faces)) : a;
+    final mask = await SkinMask.build(w, h, faces) ?? await whiteImage();
     final curve = await imageFromRgba(buildCurveTexture(recipe.adjust.curves), 256, 1);
     final def = filterById(recipe.filter.id);
     final lut = await imageFromRgba(await compute(bakeFilterLut, def), kLutTextureWidth, kLutTextureHeight);
@@ -225,7 +255,7 @@ class PhotoRenderer extends ChangeNotifier {
         extraGrain: def.grain,
         extraVignette: def.vignette,
       )
-      ..images(a, blur, curve, lut);
+      ..images(a, blur, curve, lut, mask);
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     canvas.drawRect(Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()), Paint()..shader = shader);
@@ -235,18 +265,32 @@ class PhotoRenderer extends ChangeNotifier {
     shader.dispose();
     curve.dispose();
     lut.dispose();
+    mask.dispose();
     if (!identical(blur, a)) blur.dispose();
     if (!identical(a, base)) a.dispose();
     return out;
   }
 
-  /// Bản làm mờ của [src] ở 1/4 độ phân giải (hai lần Gauss ngang/dọc).
-  static Future<ui.Image> buildBlur(StudioShaders shaders, ui.Image src) async {
-    final (w, h) = fitWithin(src.width, src.height, (src.width > src.height ? src.width : src.height) ~/ 3);
-    final small = await resizeImage(src, w < 2 ? 2 : w, h < 2 ? 2 : h, quality: FilterQuality.low);
-    final step = (w / 360).clamp(1.0, 3.0);
+  /// Bán kính làm mờ (σ, px) cho mịn da: theo bề rộng mặt để lỗ chân lông
+  /// biến mất nhưng nét mắt/môi còn; không có mặt thì theo cỡ ảnh.
+  static double smoothingSigma(int w, int h, List<FaceGeometry> faces) {
+    if (faces.isEmpty) return ((w > h ? w : h) / 400).clamp(2.0, 10.0);
+    var fw = 0.0;
+    for (final f in faces) {
+      if (f.faceWidth > fw) fw = f.faceWidth;
+    }
+    return (fw / 95).clamp(2.0, 14.0);
+  }
+
+  /// Bản làm mờ Gauss của [src] với σ ≈ [sigma] px (hai lần ngang/dọc).
+  /// Với σ lớn, làm ở độ phân giải thấp hơn cho nhanh (kernel 13 mẫu, σ≈3 mẫu).
+  static Future<ui.Image> buildBlur(StudioShaders shaders, ui.Image src, double sigma) async {
+    final down = (sigma / 3).clamp(1.0, 4.0);
+    final w = (src.width / down).round().clamp(2, src.width), h = (src.height / down).round().clamp(2, src.height);
+    final small = down > 1.01 ? await resizeImage(src, w, h, quality: FilterQuality.medium) : src;
+    final step = (sigma / down / 3).clamp(0.5, 3.0);
     final pass1 = await _blurPass(shaders, small, 1, 0, step);
-    small.dispose();
+    if (!identical(small, src)) small.dispose();
     final pass2 = await _blurPass(shaders, pass1, 0, 1, step);
     pass1.dispose();
     return pass2;
@@ -286,6 +330,7 @@ class PhotoRenderer extends ChangeNotifier {
     _previewShader.dispose();
     _curve?.dispose();
     _lut?.dispose();
+    _mask?.dispose();
     super.dispose();
   }
 }

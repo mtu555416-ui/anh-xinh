@@ -141,7 +141,7 @@ class _FilterPanelState extends State<FilterPanel> {
                         decoration: BoxDecoration(
                           color: Ui.raised,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: selected ? Ui.accent : Colors.transparent, width: 2),
+                          border: Border.all(color: selected ? Ui.accent : Ui.lineSoft, width: selected ? 1.5 : 1),
                         ),
                         child: thumb == null
                             ? const Center(child: Icon(Icons.hourglass_empty_rounded, size: 16, color: Ui.textLow))
@@ -150,7 +150,7 @@ class _FilterPanelState extends State<FilterPanel> {
                       const SizedBox(height: 5),
                       Text(
                         f.name,
-                        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: selected ? Ui.textHi : Ui.textMid),
+                        style: TextStyle(fontSize: 10.5, fontWeight: selected ? FontWeight.w600 : FontWeight.w500, color: selected ? Ui.textHi : Ui.textMid),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

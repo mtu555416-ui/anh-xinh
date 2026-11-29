@@ -119,72 +119,100 @@ class FaceStage {
     path.cubicTo(c1.x, c1.y, c2.x, c2.y, p2.x, p2.y);
   }
 
-  static Path _ellipse(Pt c, double rx, double ry) =>
-      Path()..addOval(Rect.fromCenter(center: Offset(c.x, c.y), width: rx * 2, height: ry * 2));
-
   // --------------------------------------------------------------- sửa cục bộ
 
   static void _retouch(Canvas canvas, ui.Image img, FaceGeometry f, Beauty b) {
     final ew = f.eyeWidth;
-    // Trắng răng: giảm vàng, sáng lên trong khoảng miệng.
+    final full = Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());
+    // Trắng răng: giảm vàng, sáng lên trong khoảng miệng — chỉ khi miệng mở.
     if (b.teethWhiten > 0) {
       final inner = f.mouthInnerPolygon();
       if (inner.length >= 6) {
-        final k = b.teethWhiten / 100;
-        canvas.save();
-        canvas.clipPath(_smooth(inner));
-        canvas.drawImage(
-          img,
-          Offset.zero,
-          Paint()..colorFilter = ColorFilter.matrix(_matrix(saturation: 1 - 0.7 * k, brightness: 0.12 * k, blueBoost: 0.06 * k)),
-        );
-        canvas.restore();
+        final bb = boundsOf(inner);
+        final open = (bb[3] - bb[1]) > f.mouthWidth * 0.07;
+        if (open) {
+          final k = b.teethWhiten / 100;
+          _maskedDraw(
+            canvas,
+            img,
+            full,
+            mask: _smooth(inner),
+            feather: ew * 0.03,
+            paint: Paint()..colorFilter = ColorFilter.matrix(_matrix(saturation: 1 - 0.65 * k, brightness: 0.10 * k)),
+          );
+        }
       }
     }
-    // Sáng mắt: tăng tương phản/sáng trong lòng mắt.
+    // Sáng mắt: tăng tương phản/sáng trong lòng mắt, mép mềm.
     if (b.eyeBright > 0) {
       final k = b.eyeBright / 100;
       for (final left in [true, false]) {
         final poly = f.eyePolygon(left: left);
         if (poly.length < 6) continue;
-        canvas.save();
-        canvas.clipPath(_smooth(poly));
-        canvas.drawImage(img, Offset.zero, Paint()..colorFilter = ColorFilter.matrix(_matrix(contrast: 1 + 0.35 * k, brightness: 0.1 * k)));
-        canvas.restore();
+        _maskedDraw(
+          canvas,
+          img,
+          full,
+          mask: _smooth(poly),
+          feather: ew * 0.025,
+          paint: Paint()..colorFilter = ColorFilter.matrix(_matrix(contrast: 1 + 0.3 * k, brightness: 0.08 * k)),
+        );
       }
     }
-    // Quầng thâm: làm mờ + sáng nhẹ vùng dưới mắt, mép mềm.
+    // Quầng thâm: làm mờ + sáng nhẹ + bớt tím vùng dưới mắt, mặt nạ ê-líp mềm
+    // (phủ toàn lớp bằng gradient để không lộ hình chữ nhật).
     if (b.darkCircles > 0) {
       final k = b.darkCircles / 100;
-      for (final eye in [f.leftEye, f.rightEye]) {
-        final c = Pt(eye.x, eye.y + ew * 0.42);
-        final region = _ellipse(c, ew * 0.62, ew * 0.26);
-        canvas.saveLayer(region.getBounds().inflate(ew * 0.3), Paint());
+      for (final left in [true, false]) {
+        final poly = f.eyePolygon(left: left);
+        final eb = poly.length >= 6 ? boundsOf(poly) : null;
+        final eye = left ? f.leftEye : f.rightEye;
+        final bottom = eb == null ? eye.y + ew * 0.12 : eb[3];
+        final c = Offset(eye.x, bottom + ew * 0.3);
+        final rx = ew * 0.68, ry = ew * 0.3;
+        final bounds = Rect.fromCenter(center: c, width: rx * 2.6, height: ry * 3.2);
+        canvas.saveLayer(bounds, Paint());
+        canvas.drawRect(
+          bounds,
+          Paint()
+            ..shader = ui.Gradient.radial(
+              c,
+              rx,
+              [Color.fromRGBO(255, 255, 255, 0.8 * k), const Color(0x00FFFFFF)],
+              const [0.35, 1.0],
+              TileMode.clamp,
+              (Matrix4.identity()
+                    ..translateByDouble(c.dx, c.dy, 0, 1)
+                    ..scaleByDouble(1, ry / rx, 1, 1)
+                    ..translateByDouble(-c.dx, -c.dy, 0, 1))
+                  .storage,
+            ),
+        );
         canvas.drawImage(
           img,
           Offset.zero,
           Paint()
-            ..imageFilter = ui.ImageFilter.blur(sigmaX: ew * 0.12, sigmaY: ew * 0.12)
-            ..colorFilter = ColorFilter.matrix(_matrix(brightness: 0.06 * k, saturation: 0.85)),
-        );
-        // Mặt nạ mềm: giữ phần trong ê-líp theo gradient.
-        canvas.drawPath(
-          region,
-          Paint()
-            ..blendMode = BlendMode.dstIn
-            ..shader = ui.Gradient.radial(
-              Offset(c.x, c.y),
-              ew * 0.62,
-              [Color.fromRGBO(0, 0, 0, 0.85 * k), const Color(0x00000000)],
-              const [0.45, 1.0],
-              TileMode.clamp,
-              Matrix4.diagonal3Values(1, 0.42, 1).storage,
-              Offset(c.x, c.y),
-            ),
+            ..blendMode = BlendMode.srcIn
+            ..imageFilter = ui.ImageFilter.blur(sigmaX: ew * 0.07, sigmaY: ew * 0.07, tileMode: TileMode.clamp)
+            ..colorFilter = ColorFilter.matrix(_matrix(brightness: 0.05, saturation: 0.8)),
         );
         canvas.restore();
       }
     }
+  }
+
+  /// Vẽ [img] qua [paint] chỉ trong [mask] với mép mềm [feather] px.
+  static void _maskedDraw(Canvas canvas, ui.Image img, Rect full, {required Path mask, required double feather, required Paint paint}) {
+    final bounds = mask.getBounds().inflate(feather * 3 + 2);
+    canvas.saveLayer(bounds, Paint());
+    canvas.drawPath(
+      mask,
+      Paint()
+        ..color = const Color(0xFFFFFFFF)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, feather),
+    );
+    canvas.drawImage(img, Offset.zero, paint..blendMode = BlendMode.srcIn);
+    canvas.restore();
   }
 
   static List<double> _matrix({double saturation = 1, double brightness = 0, double contrast = 1, double blueBoost = 0}) {
@@ -419,11 +447,29 @@ class FaceStage {
     }
   }
 
-  /// Nửa trên của viền mắt (từ khoé ngoài tới khoé trong, đi qua mí trên).
+  /// Nửa trên của viền mắt, từ khoé trái (x nhỏ) sang khoé phải, đi qua mí
+  /// trên. Không phụ thuộc thứ tự điểm của nguồn: chọn nhánh có y trung bình
+  /// nhỏ hơn (cao hơn trên ảnh).
   static List<Pt> _upperEyelid(List<Pt> poly) {
-    final b = boundsOf(poly);
-    final midY = (b[1] + b[3]) / 2;
-    final top = poly.where((p) => p.y <= midY + (b[3] - b[1]) * 0.1).toList()..sort((a, c) => a.x.compareTo(c.x));
-    return top;
+    final n = poly.length;
+    var iL = 0, iR = 0;
+    for (var i = 1; i < n; i++) {
+      if (poly[i].x < poly[iL].x) iL = i;
+      if (poly[i].x > poly[iR].x) iR = i;
+    }
+    List<Pt> walk(int dir) {
+      final out = <Pt>[];
+      var i = iL;
+      while (true) {
+        out.add(poly[i]);
+        if (i == iR) break;
+        i = (i + dir + n) % n;
+        if (out.length > n) break;
+      }
+      return out;
+    }
+    final a = walk(1), b = walk(-1);
+    double meanY(List<Pt> l) => l.fold(0.0, (s, p) => s + p.y) / l.length;
+    return meanY(a) <= meanY(b) ? a : b;
   }
 }

@@ -8,7 +8,6 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -18,6 +17,7 @@ import 'package:anh_xinh/core/recipe.dart';
 import 'package:anh_xinh/ml/face_service.dart';
 import 'package:anh_xinh/ml/segment_service.dart';
 import 'package:anh_xinh/render/shader_pipeline.dart';
+import 'package:anh_xinh/render/skin_mask.dart';
 import 'package:anh_xinh/ui/editor_controller.dart';
 import 'package:anh_xinh/ui/panels/quick_panel.dart';
 import 'package:flutter/material.dart';
@@ -191,10 +191,12 @@ void main() {
         await savePng(healed, '${fx.name}/15_healspot_smooth70');
         healed.dispose();
 
-        // Mặt nạ da của shader, tính lại bằng CPU để nhìn vùng được làm mịn.
-        final skin = await skinMaskImage(origRgba, fx.width, fx.height, fx.faces);
+        // Mặt nạ vùng da (hình học) × mặt nạ màu da (tính lại bằng CPU như shader).
+        final region = await SkinMask.build(fx.width, fx.height, fx.faces);
+        final skin = await skinMaskImage(origRgba, fx.width, fx.height, region == null ? null : await rgba(region), region?.width ?? 1, region?.height ?? 1);
         await savePng(skin, '${fx.name}/90_skin_mask');
         skin.dispose();
+        region?.dispose();
 
         // Không nhận diện được mặt: mịn da vẫn phải có tác dụng (đường dự phòng).
         faceService.faces = const [];
@@ -246,8 +248,8 @@ Future<void> waitIdle(EditorController c) async {
   fail('renderer không rảnh sau 12 giây');
 }
 
-/// Mặt nạ da như trong photo.frag (YCbCr × ê-líp mặt), vẽ trắng trên đen.
-Future<ui.Image> skinMaskImage(Uint8List rgba, int w, int h, List<FaceGeometry> faces) async {
+/// Mặt nạ da như trong photo.frag (YCbCr × vùng da hình học), vẽ trắng trên đen.
+Future<ui.Image> skinMaskImage(Uint8List rgba, int w, int h, Uint8List? region, int rw, int rh) async {
   final out = Uint8List(w * h * 4);
   double ss(double a, double b, double x) {
     final t = ((x - a) / (b - a)).clamp(0.0, 1.0);
@@ -263,15 +265,14 @@ Future<ui.Image> skinMaskImage(Uint8List rgba, int w, int h, List<FaceGeometry> 
       final mcb = ss(0.27, 0.32, cb) * (1 - ss(0.50, 0.55, cb));
       final mcr = ss(0.50, 0.54, cr) * (1 - ss(0.68, 0.73, cr));
       final my = ss(0.10, 0.22, yy);
-      var fm = 0.0;
-      for (final f in faces) {
-        final dx = (x / w - f.faceCenter.x / w) / (f.faceWidth * 0.62 / w);
-        final dy = (y / h - f.faceCenter.y / h) / (f.faceHeight * 0.68 / h);
-        final one = 1 - ss(0.75, 1.15, math.sqrt(dx * dx + dy * dy));
-        fm = math.max(fm, one);
+      double reg;
+      if (region == null) {
+        reg = 0.7;
+      } else {
+        final rx = (x * rw ~/ w).clamp(0, rw - 1), ry = (y * rh ~/ h).clamp(0, rh - 1);
+        reg = region[(ry * rw + rx) * 4] / 255;
       }
-      final m = faces.isEmpty ? mcb * mcr * my * 0.7 : mcb * mcr * my * fm;
-      final v = (m * 255).round();
+      final v = (mcb * mcr * my * reg * 255).round();
       out[i] = v;
       out[i + 1] = v;
       out[i + 2] = v;

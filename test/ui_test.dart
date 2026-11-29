@@ -88,7 +88,7 @@ void main() {
     for (final e in tabs.entries) {
       if (e.value == EditorTab.beauty) c.recipe.beauty.smooth = 60;
       if (e.value == EditorTab.text) c.addText('Xin chào');
-      await tester.pumpWidget(_app(EditorScreen(controller: c, initialTab: e.value)));
+      await tester.pumpWidget(_app(EditorScreen(key: ValueKey(e.key), controller: c, initialTab: e.value)));
       await tester.runAsync(() => waitIdle(c));
       await tester.pump();
       await _shot(tester, '${i++}_editor_${e.key}');

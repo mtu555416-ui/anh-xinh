@@ -221,7 +221,7 @@ class _CollageScreenState extends State<CollageScreen> {
                               decoration: BoxDecoration(
                                 color: Ui.raised,
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: _layout == l ? Ui.accent : Colors.transparent, width: 2),
+                                border: Border.all(color: _layout == l ? Ui.accent : Ui.lineSoft, width: _layout == l ? 1.5 : 1),
                               ),
                               padding: const EdgeInsets.all(8),
                               child: CustomPaint(painter: _LayoutThumb(l)),

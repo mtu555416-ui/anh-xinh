@@ -222,6 +222,7 @@ class _CropScreenState extends State<CropScreen> {
                     onPanUpdate: (d) => _onPanUpdate(d, fit),
                     onPanEnd: (_) => _drag = _Drag.none,
                     child: CustomPaint(
+                      size: box,
                       painter: _CropPainter(
                         image: _img,
                         fit: fit,

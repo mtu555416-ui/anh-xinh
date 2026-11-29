@@ -313,7 +313,7 @@ class FramePanel extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Ui.raised,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: c.frame == f ? Ui.accent : Colors.transparent, width: 2),
+                        border: Border.all(color: c.frame == f ? Ui.accent : Ui.lineSoft, width: c.frame == f ? 1.5 : 1),
                       ),
                       child: CustomPaint(painter: _FrameThumb(f)),
                     ),

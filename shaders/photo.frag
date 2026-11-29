@@ -30,7 +30,8 @@ uniform vec4 uG;           // faceCount, grainSeed, lutEnabled, curveEnabled
 uniform sampler2D uImage;  // ảnh đã tạo hình + trang điểm
 uniform sampler2D uBlur;   // bản làm mờ của uImage
 uniform sampler2D uCurve;  // 256×1: R,G,B đường cong từng kênh
-uniform sampler2D uLut;    // 1024×32: LUT 3D 32³ của filter
+uniform sampler2D uLut;
+uniform sampler2D uMask;       // vùng da mặt (trắng = làm mịn); 1×1 trắng khi không có mặt    // 1024×32: LUT 3D 32³ của filter
 
 out vec4 fragColor;
 
@@ -146,20 +147,29 @@ void main() {
   // ---- Làm đẹp da (trước mọi chỉnh màu để màu da không lệch).
   if (smoothAmt > 0.0 || whiten > 0.0) {
     float skin = skinMask(c);
-    float fm = faceMask(uv);
-    float mask = uG.x >= 0.5 ? skin * fm : skin * 0.7;
+    // Có mặt: vùng da theo hình học (đã khoét mắt/mày/môi/lỗ mũi) × màu da.
+    // Không mặt: chỉ màu da, mức nhẹ.
+    float region = uG.x >= 0.5 ? texture(uMask, uv).r : 0.7;
+    float mask = skin * region;
     if (smoothAmt > 0.0) {
-      // Tách tần số: giữ nền mờ, giảm chi tiết theo mức mịn.
+      // Tách tần số có giữ mép: chỉ ép chi tiết biên độ nhỏ (lỗ chân lông,
+      // vết), giữ nguyên mép mạnh (mí mắt, viền môi, bóng mũi).
       vec3 detail = c - blurred;
-      float keep = 1.0 - 0.85 * smoothAmt * mask;
-      c = blurred + detail * keep;
+      float amp = abs(dot(detail, vec3(0.299, 0.587, 0.114)));
+      float edge = smoothstep(0.045, 0.14, amp);
+      float strength = smoothAmt * mask * (1.0 - edge);
+      // Giữ lại 12% chi tiết ở mức tối đa để da không thành nhựa.
+      c = mix(c, blurred + detail * 0.12, strength);
+      // Mịn 100%: thêm chút sáng mềm (glow) ở vùng da.
+      c = mix(c, blurred, 0.12 * strength);
     }
     if (whiten > 0.0) {
-      float w = whiten * mask * 0.4;
+      float w = whiten * mask * 0.45;
       vec3 lifted = 1.0 - (1.0 - c) * (1.0 - c * 0.6);
       c = mix(c, lifted, w);
-      // Hơi hồng cho khỏe: giảm vàng nhẹ.
-      c.b += w * 0.04;
+      // Hơi hồng cho khoẻ: bớt vàng, thêm chút đỏ/xanh.
+      c.r += w * 0.02;
+      c.b += w * 0.05;
     }
   }
 

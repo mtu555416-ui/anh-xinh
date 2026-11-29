@@ -60,3 +60,6 @@ Future<ui.Image> resizeImage(ui.Image src, int width, int height, {ui.FilterQual
   final k = maxSide / (w > h ? w : h);
   return ((w * k).round() & ~1, (h * k).round() & ~1);
 }
+
+/// Ảnh 1×1 trắng đục (texture mặt nạ "toàn bộ").
+Future<ui.Image> whiteImage() => imageFromRgba(Uint8List.fromList(const [255, 255, 255, 255]), 1, 1);

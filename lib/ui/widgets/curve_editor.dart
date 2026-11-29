@@ -78,7 +78,7 @@ class _CurveEditorState extends State<CurveEditor> {
               widget.onChanged(curveWithPoint(pts, i, p.x, p.y));
             },
             onPanEnd: (_) => _dragIndex = null,
-            child: CustomPaint(painter: _CurvePainter(widget.points, widget.color)),
+            child: CustomPaint(size: size, painter: _CurvePainter(widget.points, widget.color)),
           );
         },
       ),
