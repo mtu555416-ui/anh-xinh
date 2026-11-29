@@ -11,18 +11,23 @@ uniform sampler2D uImage;
 
 out vec4 fragColor;
 
+// Trọng số Gauss σ≈3 theo đơn vị mẫu (không dùng mảng: SkSL/GLES không hỗ trợ).
+void tap(vec2 uv, vec2 o, float w, inout vec3 acc, inout float total) {
+  acc += texture(uImage, clamp(uv + o, 0.0, 1.0)).rgb * w;
+  acc += texture(uImage, clamp(uv - o, 0.0, 1.0)).rgb * w;
+  total += 2.0 * w;
+}
+
 void main() {
   vec2 uv = FlutterFragCoord().xy / uSize;
   vec2 d = uDir * uStep / uSize;
-  // 13 mẫu, trọng số Gauss σ≈3 (tính theo đơn vị mẫu).
-  float w[7] = float[7](0.1330, 0.1259, 0.1067, 0.0810, 0.0551, 0.0335, 0.0182);
-  vec3 acc = texture(uImage, uv).rgb * w[0];
-  float total = w[0];
-  for (int i = 1; i < 7; i++) {
-    vec2 o = d * float(i);
-    acc += texture(uImage, clamp(uv + o, 0.0, 1.0)).rgb * w[i];
-    acc += texture(uImage, clamp(uv - o, 0.0, 1.0)).rgb * w[i];
-    total += 2.0 * w[i];
-  }
+  vec3 acc = texture(uImage, uv).rgb * 0.1330;
+  float total = 0.1330;
+  tap(uv, d * 1.0, 0.1259, acc, total);
+  tap(uv, d * 2.0, 0.1067, acc, total);
+  tap(uv, d * 3.0, 0.0810, acc, total);
+  tap(uv, d * 4.0, 0.0551, acc, total);
+  tap(uv, d * 5.0, 0.0335, acc, total);
+  tap(uv, d * 6.0, 0.0182, acc, total);
   fragColor = vec4(acc / total, 1.0);
 }

@@ -16,6 +16,7 @@ import 'package:anh_xinh/ui/home_screen.dart';
 import 'package:anh_xinh/ui/mask_screen.dart';
 import 'package:anh_xinh/ui/tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'render_test.dart' show FixtureFaceService, waitIdle;
@@ -36,9 +37,12 @@ void _phone(WidgetTester tester) {
 
 Future<void> _shot(WidgetTester tester, String name) async {
   await tester.pump(const Duration(milliseconds: 400));
-  final img = await captureImage(find.byKey(_rootKey).evaluate().single);
-  await tester.runAsync(() => savePng(img, 'ui/$name'));
-  img.dispose();
+  final boundary = find.byKey(_rootKey).evaluate().single.renderObject! as RenderRepaintBoundary;
+  await tester.runAsync(() async {
+    final img = await boundary.toImage(pixelRatio: 3);
+    await savePng(img, 'ui/$name');
+    img.dispose();
+  });
 }
 
 void main() {
