@@ -1,0 +1,65 @@
+warning: Shader `/home/runner/work/anh-xinh/anh-xinh/shaders/blur.frag` is incompatible with SkSL. This shader will not load when running with the Skia backend.
+impellerc failure: There was a compiler error: SkSL does not support array initializers: /home/runner/work/anh-xinh/anh-xinh/shaders/blur.frag:18
+
+00:00 +0: loading /home/runner/work/anh-xinh/anh-xinh/test/render_test.dart
+00:00 +0: pipeline trên portrait_a
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following _Exception was thrown while running async test code:
+Exception: Asset 'shaders/blur.frag' does not contain appropriate runtime stage data for current
+backend (SkSL).
+Found stages: Vulkan
+
+When the exception was thrown, this was the stack:
+#0      new FragmentProgram._fromAsset (dart:ui/painting.dart:5415:7)
+#1      FragmentProgram.fromAsset.<anonymous closure> (dart:ui/painting.dart:5443:39)
+(elided 15 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -1: pipeline trên portrait_a [E]
+  Test failed. See exception logs above.
+  The test description was: pipeline trên portrait_a
+  
+00:00 +0 -1: pipeline trên portrait_b
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following _Exception was thrown while running async test code:
+Exception: Asset 'shaders/blur.frag' does not contain appropriate runtime stage data for current
+backend (SkSL).
+Found stages: Vulkan
+
+When the exception was thrown, this was the stack:
+#0      new FragmentProgram._fromAsset (dart:ui/painting.dart:5415:7)
+#1      FragmentProgram.fromAsset.<anonymous closure> (dart:ui/painting.dart:5443:39)
+(elided 15 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -2: pipeline trên portrait_b [E]
+  Test failed. See exception logs above.
+  The test description was: pipeline trên portrait_b
+  
+00:00 +0 -2: pipeline trên portrait_c
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following _Exception was thrown while running async test code:
+Exception: Asset 'shaders/blur.frag' does not contain appropriate runtime stage data for current
+backend (SkSL).
+Found stages: Vulkan
+
+When the exception was thrown, this was the stack:
+#0      new FragmentProgram._fromAsset (dart:ui/painting.dart:5415:7)
+#1      FragmentProgram.fromAsset.<anonymous closure> (dart:ui/painting.dart:5443:39)
+(elided 15 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -3: pipeline trên portrait_c [E]
+  Test failed. See exception logs above.
+  The test description was: pipeline trên portrait_c
+  
+00:00 +0 -3: (tearDownAll)
+00:00 +0 -3: Some tests failed.
+
+Failing tests:
+  /home/runner/work/anh-xinh/anh-xinh/test/render_test.dart: pipeline trên portrait_a
+  /home/runner/work/anh-xinh/anh-xinh/test/render_test.dart: pipeline trên portrait_b
+  /home/runner/work/anh-xinh/anh-xinh/test/render_test.dart: pipeline trên portrait_c
