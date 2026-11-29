@@ -10,14 +10,14 @@ portrait_a 07_preset_goddess: lệch so gốc=10.05  xem trước≠xuất=0.00
 portrait_a 08_preset_natural: lệch so gốc=12.06  xem trước≠xuất=0.00
 portrait_a 09_filter_hk90: lệch so gốc=17.10  xem trước≠xuất=0.00
 portrait_a 10_filter_hanmin_50: lệch so gốc=4.35  xem trước≠xuất=0.00
-portrait_a 11_adjust: lệch so gốc=22.43  xem trước≠xuất=0.00
+portrait_a 11_adjust: lệch so gốc=22.91  xem trước≠xuất=0.00
 portrait_a 11b_sharpen_clarity_grain: lệch so gốc=5.54  xem trước≠xuất=0.00
 portrait_a 12a_hsl: lệch so gốc=7.70  xem trước≠xuất=0.00
 portrait_a 12b_curves: lệch so gốc=16.19  xem trước≠xuất=0.00
 portrait_a 12c_split: lệch so gốc=10.10  xem trước≠xuất=0.00
 portrait_a 13_overlays_frame: lệch so gốc=23.19  xem trước≠xuất=0.00
 portrait_a 14_frame_film: lệch so gốc=19.16  xem trước≠xuất=0.00
-00:23 +1: pipeline trên portrait_b
+00:26 +1: pipeline trên portrait_b
 portrait_b 01_smooth100: lệch so gốc=1.21  xem trước≠xuất=0.00
 portrait_b 02_whiten100: lệch so gốc=8.12  xem trước≠xuất=0.00
 portrait_b 03_smooth60_whiten40: lệch so gốc=3.19  xem trước≠xuất=0.00
@@ -28,14 +28,14 @@ portrait_b 07_preset_goddess: lệch so gốc=10.93  xem trước≠xuất=0.00
 portrait_b 08_preset_natural: lệch so gốc=10.33  xem trước≠xuất=0.00
 portrait_b 09_filter_hk90: lệch so gốc=14.88  xem trước≠xuất=0.00
 portrait_b 10_filter_hanmin_50: lệch so gốc=4.44  xem trước≠xuất=0.00
-portrait_b 11_adjust: lệch so gốc=18.81  xem trước≠xuất=0.00
+portrait_b 11_adjust: lệch so gốc=20.67  xem trước≠xuất=0.00
 portrait_b 11b_sharpen_clarity_grain: lệch so gốc=6.21  xem trước≠xuất=0.00
 portrait_b 12a_hsl: lệch so gốc=8.64  xem trước≠xuất=0.00
 portrait_b 12b_curves: lệch so gốc=14.96  xem trước≠xuất=0.00
 portrait_b 12c_split: lệch so gốc=8.87  xem trước≠xuất=0.00
 portrait_b 13_overlays_frame: lệch so gốc=20.20  xem trước≠xuất=0.00
 portrait_b 14_frame_film: lệch so gốc=19.89  xem trước≠xuất=0.00
-00:40 +2: pipeline trên portrait_c
+00:43 +2: pipeline trên portrait_c
 portrait_c 01_smooth100: lệch so gốc=1.76  xem trước≠xuất=0.00
 portrait_c 02_whiten100: lệch so gốc=9.63  xem trước≠xuất=0.00
 portrait_c 03_smooth60_whiten40: lệch so gốc=3.90  xem trước≠xuất=0.00
@@ -46,12 +46,12 @@ portrait_c 07_preset_goddess: lệch so gốc=11.39  xem trước≠xuất=0.00
 portrait_c 08_preset_natural: lệch so gốc=10.32  xem trước≠xuất=0.00
 portrait_c 09_filter_hk90: lệch so gốc=18.04  xem trước≠xuất=0.00
 portrait_c 10_filter_hanmin_50: lệch so gốc=4.67  xem trước≠xuất=0.00
-portrait_c 11_adjust: lệch so gốc=18.46  xem trước≠xuất=0.00
+portrait_c 11_adjust: lệch so gốc=20.81  xem trước≠xuất=0.00
 portrait_c 11b_sharpen_clarity_grain: lệch so gốc=7.13  xem trước≠xuất=0.00
 portrait_c 12a_hsl: lệch so gốc=14.14  xem trước≠xuất=0.00
 portrait_c 12b_curves: lệch so gốc=11.78  xem trước≠xuất=0.00
 portrait_c 12c_split: lệch so gốc=5.21  xem trước≠xuất=0.00
 portrait_c 13_overlays_frame: lệch so gốc=30.22  xem trước≠xuất=0.00
 portrait_c 14_frame_film: lệch so gốc=9.62  xem trước≠xuất=0.00
-00:57 +3: (tearDownAll)
-00:57 +3: All tests passed!
+01:01 +3: (tearDownAll)
+01:01 +3: All tests passed!
