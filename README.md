@@ -1,8 +1,8 @@
-# Ảnh Xinh
+# XiTu
 
 App chỉnh ảnh và làm đẹp kiểu Meitu / Xingtu (醒图), viết bằng Flutter. **Mọi xử lý chạy trên máy**: không tài khoản, không máy chủ, không gửi ảnh đi đâu.
 
-"Ảnh Xinh" là tên tạm; đổi tên hiển thị trong `tool/prepare_android.sh` (dòng `android:label`) và `lib/main.dart`.
+Tên hiển thị đặt trong `tool/prepare_android.sh` (dòng `android:label`) và `lib/main.dart`; tên gói Dart vẫn là `anh_xinh`.
 
 ## Chức năng
 
@@ -21,7 +21,7 @@ App chỉnh ảnh và làm đẹp kiểu Meitu / Xingtu (醒图), viết bằng 
 | **Sticker** | 16 sticker véc-tơ đổi màu được, 32 emoji, dán ảnh/PNG từ máy (ví dụ ảnh đã tách nền) |
 | **Khung** | Viền trắng/đen, Polaroid, phim 35mm, bo góc, tối mép, mốc ngày |
 | **Ghép ảnh** | 2–9 ảnh, 11 bố cục, 4 tỉ lệ, khe, màu nền, kéo/phóng từng ô |
-| **Chung** | Hoàn tác/làm lại 60 bước, giữ để so ảnh gốc, phóng xem chi tiết, lưu JPEG chất lượng 95 vào album "Ảnh Xinh" |
+| **Chung** | Hoàn tác/làm lại 60 bước, giữ để so ảnh gốc, phóng xem chi tiết, lưu JPEG chất lượng 95 vào album "XiTu" |
 
 **Không có trong bản này** (Meitu/Xingtu làm trên máy chủ bằng mô hình tạo sinh): đổi kiểu tóc/màu tóc bằng AI, mở rộng ảnh, chân dung AI/avatar, đổi trang phục, mẫu (template) tải từ cộng đồng, xoá vật thể lớn có hoạ tiết phức tạp. Đã chừa chỗ ghép: `lib/ml/generative_service.dart` — viết một lớp con gọi API của NDB và đăng ký trong `main.dart`, tab **AI** sẽ tự hiện.
 
@@ -31,7 +31,7 @@ Kho mã có sẵn GitHub Actions. Cách làm:
 
 1. Tạo kho mới trên GitHub (tài khoản `mtu555416-ui`), tải toàn bộ thư mục này lên nhánh `main` (kéo-thả trên web hoặc `git push`).
 2. Vào tab **Actions** → workflow **Build APK** chạy tự động (hoặc bấm **Run workflow**). Mất khoảng 10–15 phút lần đầu.
-3. Khi xong, vào tab **Releases** → tải `anh-xinh-<số>.apk` trực tiếp từ điện thoại → cài (cho phép "cài từ nguồn không xác định").
+3. Khi xong, vào tab **Releases** → tải `xitu-<số>.apk` trực tiếp từ điện thoại → cài (cho phép "cài từ nguồn không xác định").
 
 APK là bản ký debug: cài và dùng bình thường, nhưng muốn đưa lên CH Play cần ký bằng keystore riêng (xem tài liệu Flutter "Build and release an Android app").
 

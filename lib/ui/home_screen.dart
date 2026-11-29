@@ -71,42 +71,68 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Ui.bg,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 24),
-              const Text(
-                'XiTu',
-                style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: Ui.textHi, letterSpacing: -0.5),
+      body: Stack(
+        children: [
+          // Ánh sáng ấm rất nhẹ phía trên để nền không phẳng lì.
+          const Positioned(
+            top: -140,
+            left: -60,
+            right: -60,
+            child: IgnorePointer(
+              child: SizedBox(
+                height: 420,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(colors: [Color(0x33D9B36A), Color(0x00D9B36A)], radius: 0.7),
+                  ),
+                ),
               ),
-              const SizedBox(height: 6),
-              const Text('Chỉnh ảnh, làm đẹp, trang điểm, tách nền — tất cả xử lý ngay trên máy.', style: Ui.small),
-              const Spacer(),
-              _Tile(icon: Icons.photo_library_rounded, title: 'Chỉnh ảnh', subtitle: 'Chọn ảnh trong thư viện', onTap: () => _open()),
-              const SizedBox(height: 12),
-              _Tile(icon: Icons.photo_camera_rounded, title: 'Chụp mới', subtitle: 'Chụp rồi chỉnh ngay', onTap: () => _open(camera: true)),
-              const SizedBox(height: 12),
-              _Tile(icon: Icons.grid_view_rounded, title: 'Ghép ảnh', subtitle: '2–9 ảnh, nhiều bố cục', onTap: _collage),
-              const Spacer(),
-              if (_busy) const Center(child: CircularProgressIndicator(color: Ui.accent)),
-              const SizedBox(height: 12),
-            ],
+            ),
           ),
-        ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 56),
+                  const Text('XiTu', style: Ui.display),
+                  const SizedBox(height: 10),
+                  Container(width: 36, height: 1, color: Ui.accent),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Chỉnh ảnh, làm đẹp, trang điểm, tách nền.\nMọi thứ xử lý ngay trên máy — không tài khoản, không tải lên.',
+                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w300, color: Ui.textMid, height: 1.5),
+                  ),
+                  const Spacer(),
+                  _Tile(index: '01', icon: Icons.photo_outlined, title: 'Chỉnh ảnh', subtitle: 'Chọn một ảnh trong thư viện', onTap: () => _open()),
+                  _Tile(index: '02', icon: Icons.camera_alt_outlined, title: 'Chụp mới', subtitle: 'Chụp rồi chỉnh ngay', onTap: () => _open(camera: true)),
+                  _Tile(index: '03', icon: Icons.grid_view_outlined, title: 'Ghép ảnh', subtitle: '2–9 ảnh, 11 bố cục', onTap: _collage, last: true),
+                  const SizedBox(height: 28),
+                  Row(
+                    children: [
+                      const Expanded(child: Text('Xử lý trên máy · Không gửi ảnh đi đâu', style: Ui.label)),
+                      if (_busy) const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 1.5)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({required this.icon, required this.title, required this.subtitle, required this.onTap});
+  const _Tile({required this.index, required this.icon, required this.title, required this.subtitle, required this.onTap, this.last = false});
+  final String index;
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final bool last;
 
   @override
   Widget build(BuildContext context) {
@@ -114,32 +140,25 @@ class _Tile extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Ui.panel,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Ui.line),
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: last ? Colors.transparent : Ui.line))),
         child: Row(
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(color: Ui.accent.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(14)),
-              child: Icon(icon, color: Ui.accent, size: 24),
-            ),
-            const SizedBox(width: 14),
+            Text(index, style: Ui.mono.copyWith(color: Ui.textLow)),
+            const SizedBox(width: 18),
+            Icon(icon, color: Ui.accent, size: 22),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: Ui.title),
-                  const SizedBox(height: 2),
+                  Text(title, style: const TextStyle(fontFamily: Ui.serif, fontSize: 20, fontWeight: FontWeight.w500, color: Ui.textHi)),
+                  const SizedBox(height: 3),
                   Text(subtitle, style: Ui.small),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: Ui.textLow),
+            const Icon(Icons.arrow_forward_rounded, color: Ui.textLow, size: 18),
           ],
         ),
       ),

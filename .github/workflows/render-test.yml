@@ -55,6 +55,7 @@ jobs:
           rm -rf /tmp/out && mkdir -p /tmp/out && cp -r test/output/. /tmp/out/
           git config user.name "render-bot"
           git config user.email "render-bot@users.noreply.github.com"
+          git reset --hard -q && git clean -fdq
           git fetch origin render-output || true
           if git show-ref --quiet refs/remotes/origin/render-output; then
             git checkout -B render-output origin/render-output

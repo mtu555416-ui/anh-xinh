@@ -39,7 +39,7 @@ class ValueSlider extends StatelessWidget {
           if (label != null)
             SizedBox(
               width: 72,
-              child: Text(label!, style: Ui.small, maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: Text(label!, style: Ui.small.copyWith(color: Ui.textMid), maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           Expanded(
             child: GestureDetector(
@@ -68,7 +68,9 @@ class ValueSlider extends StatelessWidget {
   }
 }
 
-/// Nút công cụ dạng cột: biểu tượng tròn + nhãn, kiểu thanh dưới của Meitu/XingTu.
+/// Nút công cụ dạng cột: biểu tượng + nhãn. Không ô nền; trạng thái chọn
+/// bằng màu nhấn và một vạch mảnh dưới nhãn, trạng thái "có giá trị" bằng
+/// chấm nhỏ.
 class ToolButton extends StatelessWidget {
   const ToolButton({
     super.key,
@@ -92,7 +94,7 @@ class ToolButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? Ui.textHi : Ui.textMid;
+    final fg = selected ? Ui.accent : Ui.textMid;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -101,31 +103,42 @@ class ToolButton extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(color: selected ? Ui.accent.withValues(alpha: 0.18) : Ui.raised, shape: BoxShape.circle),
-                  child: Icon(icon, size: 22, color: selected ? Ui.accent : fg),
-                ),
-                if (active)
-                  Positioned(
-                    right: 2,
-                    top: 2,
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(color: Ui.accent, shape: BoxShape.circle),
+            SizedBox(
+              width: 44,
+              height: 40,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  AnimatedContainer(
+                    duration: Ui.fast,
+                    curve: Ui.ease,
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: selected ? Ui.accent.withValues(alpha: 0.10) : Colors.transparent,
+                      border: Border.all(color: selected ? Ui.accent.withValues(alpha: 0.45) : Colors.transparent, width: 1),
                     ),
+                    child: Icon(icon, size: 21, color: fg),
                   ),
-              ],
+                  if (active)
+                    Positioned(
+                      right: 1,
+                      top: 1,
+                      child: Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(color: Ui.accent, shape: BoxShape.circle),
+                      ),
+                    ),
+                ],
+              ),
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: 6),
             Text(
               label,
-              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: fg),
+              style: TextStyle(fontSize: 10.5, fontWeight: selected ? FontWeight.w600 : FontWeight.w500, color: selected ? Ui.textHi : Ui.textMid, letterSpacing: 0.1),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -160,19 +173,26 @@ class Chip2 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fg = selected ? Ui.accent : Ui.textMid;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(color: selected ? Ui.textHi : Ui.raised, borderRadius: BorderRadius.circular(999)),
+      child: AnimatedContainer(
+        duration: Ui.fast,
+        curve: Ui.ease,
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+        decoration: BoxDecoration(
+          color: selected ? Ui.accent.withValues(alpha: 0.10) : Ui.raised,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: selected ? Ui.accent.withValues(alpha: 0.55) : Ui.line, width: 1),
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[Icon(icon, size: 14, color: selected ? Ui.bg : Ui.textMid), const SizedBox(width: 5)],
+            if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: 5)],
             Text(
               label,
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: selected ? Ui.bg : Ui.textHi),
+              style: TextStyle(fontSize: 12, fontWeight: selected ? FontWeight.w600 : FontWeight.w500, color: selected ? Ui.textHi : Ui.textMid, letterSpacing: 0.2),
             ),
           ],
         ),
@@ -216,25 +236,30 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = primary ? Ui.onAccent : Ui.textHi;
-    return Opacity(
-      opacity: onTap == null ? 0.4 : 1,
+    return AnimatedOpacity(
+      duration: Ui.fast,
+      opacity: onTap == null ? 0.35 : 1,
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          height: 42,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(color: primary ? Ui.accent : Ui.raised, borderRadius: BorderRadius.circular(Ui.radius)),
+          height: 38,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          decoration: BoxDecoration(
+            color: primary ? Ui.accent : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+            border: primary ? null : Border.all(color: Ui.line),
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (icon != null) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: 8)],
+              if (icon != null) ...[Icon(icon, size: 17, color: fg), const SizedBox(width: 7)],
               Flexible(
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: fg),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: fg, letterSpacing: 0.3),
                 ),
               ),
             ],
@@ -264,7 +289,7 @@ class Swatch extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: selected ? Ui.accent : Colors.transparent, width: 2),
+          border: Border.all(color: selected ? Ui.accent : Colors.transparent, width: 1.5),
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -302,7 +327,7 @@ class SwatchRow extends StatelessWidget {
               child: Swatch(argb: c, selected: c == value, onTap: () => onChanged(c)),
             ),
           Swatch(
-            argb: custom ? value : 0xFF212429,
+            argb: custom ? value : 0xFF1C1A18,
             selected: custom,
             onTap: () => showColorSheet(context, title: title, initial: value, onChanged: onChanged),
             child: Icon(Icons.colorize_rounded, size: 15, color: custom ? Color(bestInkOn(value)) : Ui.textMid),
@@ -320,7 +345,10 @@ Future<void> showColorSheet(BuildContext context, {required String title, requir
     backgroundColor: Ui.panel,
     barrierColor: Colors.transparent,
     isScrollControlled: true,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      side: BorderSide(color: Ui.line),
+    ),
     builder: (_) => _ColorSheet(title: title, initial: initial, onChanged: onChanged),
   );
 }
@@ -390,7 +418,7 @@ class _ColorSheetState extends State<_ColorSheet> {
                   onPressed: () => Navigator.of(context).pop(),
                   child: const Text(
                     'Xong',
-                    style: TextStyle(color: Ui.accent, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: Ui.accent, fontWeight: FontWeight.w600),
                   ),
                 ),
               ],

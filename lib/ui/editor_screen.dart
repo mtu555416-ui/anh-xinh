@@ -243,25 +243,35 @@ class _EditorScreenState extends State<EditorScreen> {
                       onEditText: _editText,
                       onTapImage: (p) => _c.healSpot(p),
                     ),
-                    if (_c.loading || _c.renderer.busy)
-                      Positioned(
-                        top: 10,
-                        right: 10,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(color: const Color(0xAA000000), borderRadius: BorderRadius.circular(999)),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2, color: Ui.accent)),
-                              if (_c.status != null) ...[
-                                const SizedBox(width: 8),
-                                Text(_c.status!, style: const TextStyle(color: Colors.white, fontSize: 12)),
-                              ],
-                            ],
+                    Positioned(
+                      top: 12,
+                      left: 0,
+                      right: 0,
+                      child: IgnorePointer(
+                        child: AnimatedOpacity(
+                          duration: Ui.fast,
+                          opacity: (_c.loading || _c.renderer.busy) ? 1 : 0,
+                          child: Center(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                              decoration: BoxDecoration(
+                                color: const Color(0xCC121110),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(color: Ui.line),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const SizedBox(width: 11, height: 11, child: CircularProgressIndicator(strokeWidth: 1.5)),
+                                  const SizedBox(width: 9),
+                                  Text(_c.status ?? 'Đang xử lý…', style: Ui.tiny.copyWith(color: Ui.textHi, letterSpacing: 0.3)),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
+                    ),
                   ],
                 ),
               ),
@@ -269,13 +279,14 @@ class _EditorScreenState extends State<EditorScreen> {
                 ignoring: !_c.hasImage,
                 child: Opacity(
                   opacity: _c.hasImage ? 1 : 0.4,
-                  child: ColoredBox(
-                    color: Ui.panel,
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(color: Ui.panel, border: Border(top: BorderSide(color: Ui.line))),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        AnimatedSize(duration: const Duration(milliseconds: 160), alignment: Alignment.bottomCenter, child: _panel(caps)),
-                        Container(height: 1, color: Ui.line),
+                        const SizedBox(height: 6),
+                        AnimatedSize(duration: const Duration(milliseconds: 180), curve: Ui.ease, alignment: Alignment.bottomCenter, child: _panel(caps)),
+                        Container(height: 1, color: Ui.lineSoft),
                         _tabBar(caps),
                       ],
                     ),
@@ -291,37 +302,43 @@ class _EditorScreenState extends State<EditorScreen> {
 
   Widget _topBar() {
     return SizedBox(
-      height: 48,
+      height: 52,
       child: Row(
         children: [
-          IconButton(
+          const SizedBox(width: 4),
+          _IconAction(
             tooltip: 'Đóng',
-            onPressed: () async {
+            icon: Icons.close_rounded,
+            onTap: () async {
               final navigator = Navigator.of(context);
               if (await _confirmLeave()) navigator.pop();
             },
-            icon: const Icon(Icons.close_rounded),
           ),
           const Spacer(),
-          IconButton(tooltip: 'Hoàn tác', onPressed: _c.canUndo ? _c.undo : null, icon: const Icon(Icons.undo_rounded)),
-          IconButton(tooltip: 'Làm lại', onPressed: _c.canRedo ? _c.redo : null, icon: const Icon(Icons.redo_rounded)),
-          IconButton(
+          _IconAction(tooltip: 'Hoàn tác', icon: Icons.undo_rounded, onTap: _c.canUndo ? _c.undo : null),
+          _IconAction(tooltip: 'Làm lại', icon: Icons.redo_rounded, onTap: _c.canRedo ? _c.redo : null),
+          _IconAction(
             tooltip: 'Hiện viền mặt đã nhận diện',
-            onPressed: () => setState(() => _showFaces = !_showFaces),
-            icon: Icon(Icons.face_retouching_natural_rounded, color: _showFaces ? Ui.accent : Ui.textMid),
+            icon: Icons.face_retouching_natural_outlined,
+            color: _showFaces ? Ui.accent : null,
+            onTap: () => setState(() => _showFaces = !_showFaces),
           ),
           GestureDetector(
             onTapDown: (_) => _c.setShowOriginal(true),
             onTapUp: (_) => _c.setShowOriginal(false),
             onTapCancel: () => _c.setShowOriginal(false),
-            child: const Tooltip(
+            child: Tooltip(
               message: 'Giữ để xem ảnh gốc',
-              child: Padding(padding: EdgeInsets.all(12), child: Icon(Icons.compare_rounded)),
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Icon(Icons.compare_rounded, size: 22, color: _c.showOriginal ? Ui.accent : Ui.textHi),
+              ),
             ),
           ),
+          const SizedBox(width: 6),
           Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: PrimaryButton(label: 'Lưu', icon: Icons.download_rounded, onTap: _c.hasImage ? _save : null),
+            padding: const EdgeInsets.only(right: 12),
+            child: PrimaryButton(label: 'Lưu', onTap: _c.hasImage ? _save : null),
           ),
         ],
       ),
@@ -366,10 +383,10 @@ class _EditorScreenState extends State<EditorScreen> {
       if (caps.isNotEmpty) (EditorTab.ai, 'AI', Icons.smart_toy_rounded),
     ];
     return SizedBox(
-      height: 70,
+      height: 72,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         children: [
           for (final t in tabs)
             GestureDetector(
@@ -381,12 +398,25 @@ class _EditorScreenState extends State<EditorScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(t.$3, size: 22, color: _tab == t.$1 ? Ui.accent : Ui.textMid),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 6),
                     Text(
                       t.$2,
-                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: _tab == t.$1 ? Ui.textHi : Ui.textMid),
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: _tab == t.$1 ? FontWeight.w600 : FontWeight.w500,
+                        color: _tab == t.$1 ? Ui.textHi : Ui.textMid,
+                        letterSpacing: 0.1,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 5),
+                    AnimatedContainer(
+                      duration: Ui.fast,
+                      curve: Ui.ease,
+                      width: _tab == t.$1 ? 16 : 0,
+                      height: 1.5,
+                      decoration: BoxDecoration(color: Ui.accent, borderRadius: BorderRadius.circular(1)),
                     ),
                   ],
                 ),
@@ -395,5 +425,30 @@ class _EditorScreenState extends State<EditorScreen> {
         ],
       ),
     );
+  }
+}
+
+class _IconAction extends StatelessWidget {
+  const _IconAction({required this.icon, required this.onTap, this.tooltip, this.color});
+  final IconData icon;
+  final VoidCallback? onTap;
+  final String? tooltip;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: AnimatedOpacity(
+          duration: Ui.fast,
+          opacity: onTap == null ? 0.3 : 1,
+          child: Icon(icon, size: 22, color: color ?? Ui.textHi),
+        ),
+      ),
+    );
+    return tooltip == null ? child : Tooltip(message: tooltip!, child: child);
   }
 }
