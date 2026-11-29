@@ -1,0 +1,65 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      flutter_version:
+        description: "Phiên bản Flutter"
+        default: "3.47.9"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ github.event.inputs.flutter_version || '3.47.9' }}
+          cache: true
+
+      - name: Tải gói
+        run: flutter pub get
+
+      - name: Kiểm tra lõi thuần Dart
+        run: dart run tool/check_core.dart
+
+      - name: Phân tích tĩnh
+        run: flutter analyze --no-fatal-infos
+
+      - name: Chuẩn bị android/
+        run: bash tool/prepare_android.sh
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Đổi tên file
+        run: cp build/app/outputs/flutter-apk/app-release.apk anh-xinh-${{ github.run_number }}.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anh-xinh-apk
+          path: anh-xinh-${{ github.run_number }}.apk
+
+      # Đưa APK lên mục Releases để tải thẳng từ điện thoại, không cần đăng nhập.
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Ảnh Xinh build ${{ github.run_number }}
+          files: anh-xinh-${{ github.run_number }}.apk
+          body: |
+            APK bản debug-signed (cài trực tiếp trên Android, cho phép "cài từ nguồn không xác định").
+            Flutter ${{ github.event.inputs.flutter_version || '3.47.9' }}.

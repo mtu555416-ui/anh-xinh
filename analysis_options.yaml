@@ -1,0 +1,2 @@
+# Dùng bộ lint của Flutter; CI chạy `flutter analyze`.
+include: package:flutter_lints/flutter.yaml
