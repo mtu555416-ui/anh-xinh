@@ -1,0 +1,48 @@
+00:00 +0: loading /home/runner/work/anh-xinh/anh-xinh/test/render_test.dart
+00:00 +0: pipeline trên portrait_a
+portrait_a 01_smooth100: lệch so gốc=1.44  xem trước≠xuất=0.00
+portrait_a 02_whiten100: lệch so gốc=8.04  xem trước≠xuất=0.00
+portrait_a 03_smooth60_whiten40: lệch so gốc=3.16  xem trước≠xuất=0.00
+portrait_a 04_retouch: lệch so gốc=0.42  xem trước≠xuất=0.00
+portrait_a 05_reshape: lệch so gốc=10.97  xem trước≠xuất=0.00
+portrait_a 06_makeup: lệch so gốc=3.84  xem trước≠xuất=0.00
+portrait_a 07_preset_goddess: lệch so gốc=10.05  xem trước≠xuất=0.00
+portrait_a 08_preset_natural: lệch so gốc=12.06  xem trước≠xuất=0.00
+portrait_a 09_filter_hk90: lệch so gốc=17.10  xem trước≠xuất=0.00
+portrait_a 10_filter_hanmin_50: lệch so gốc=4.35  xem trước≠xuất=0.00
+portrait_a 11_adjust: lệch so gốc=32.41  xem trước≠xuất=0.00
+portrait_a 12_hsl_curves_split: lệch so gốc=33.31  xem trước≠xuất=0.00
+portrait_a 13_overlays_frame: lệch so gốc=25.13  xem trước≠xuất=0.00
+portrait_a 14_frame_film: lệch so gốc=19.16  xem trước≠xuất=0.00
+00:31 +1: pipeline trên portrait_b
+portrait_b 01_smooth100: lệch so gốc=1.21  xem trước≠xuất=0.00
+portrait_b 02_whiten100: lệch so gốc=8.12  xem trước≠xuất=0.00
+portrait_b 03_smooth60_whiten40: lệch so gốc=3.19  xem trước≠xuất=0.00
+portrait_b 04_retouch: lệch so gốc=0.34  xem trước≠xuất=0.00
+portrait_b 05_reshape: lệch so gốc=11.91  xem trước≠xuất=0.00
+portrait_b 06_makeup: lệch so gốc=3.42  xem trước≠xuất=0.00
+portrait_b 07_preset_goddess: lệch so gốc=10.93  xem trước≠xuất=0.00
+portrait_b 08_preset_natural: lệch so gốc=10.33  xem trước≠xuất=0.00
+portrait_b 09_filter_hk90: lệch so gốc=14.88  xem trước≠xuất=0.00
+portrait_b 10_filter_hanmin_50: lệch so gốc=4.44  xem trước≠xuất=0.00
+portrait_b 11_adjust: lệch so gốc=28.05  xem trước≠xuất=0.00
+portrait_b 12_hsl_curves_split: lệch so gốc=32.58  xem trước≠xuất=0.00
+portrait_b 13_overlays_frame: lệch so gốc=22.48  xem trước≠xuất=0.00
+portrait_b 14_frame_film: lệch so gốc=19.89  xem trước≠xuất=0.00
+00:51 +2: pipeline trên portrait_c
+portrait_c 01_smooth100: lệch so gốc=1.76  xem trước≠xuất=0.00
+portrait_c 02_whiten100: lệch so gốc=9.63  xem trước≠xuất=0.00
+portrait_c 03_smooth60_whiten40: lệch so gốc=3.90  xem trước≠xuất=0.00
+portrait_c 04_retouch: lệch so gốc=0.40  xem trước≠xuất=0.00
+portrait_c 05_reshape: lệch so gốc=10.38  xem trước≠xuất=0.00
+portrait_c 06_makeup: lệch so gốc=3.51  xem trước≠xuất=0.00
+portrait_c 07_preset_goddess: lệch so gốc=11.39  xem trước≠xuất=0.00
+portrait_c 08_preset_natural: lệch so gốc=10.32  xem trước≠xuất=0.00
+portrait_c 09_filter_hk90: lệch so gốc=18.04  xem trước≠xuất=0.00
+portrait_c 10_filter_hanmin_50: lệch so gốc=4.67  xem trước≠xuất=0.00
+portrait_c 11_adjust: lệch so gốc=25.68  xem trước≠xuất=0.00
+portrait_c 12_hsl_curves_split: lệch so gốc=26.24  xem trước≠xuất=0.00
+portrait_c 13_overlays_frame: lệch so gốc=32.79  xem trước≠xuất=0.00
+portrait_c 14_frame_film: lệch so gốc=9.62  xem trước≠xuất=0.00
+01:13 +3: (tearDownAll)
+01:13 +3: All tests passed!
