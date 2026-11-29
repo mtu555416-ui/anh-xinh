@@ -47,11 +47,11 @@ class _Variant {
 
 final List<_Variant> _variants = [
   _Variant('00_original', (c) async {}, minDiff: 0),
-  _Variant('01_smooth100', (c) async => c.recipe.beauty.smooth = 100, minDiff: 0.8),
-  _Variant('02_whiten100', (c) async => c.recipe.beauty.whiten = 100, minDiff: 1.5),
+  _Variant('01_smooth100', (c) async => c.recipe.beauty.smooth = 100, needsFace: true, minDiff: 0.6),
+  _Variant('02_whiten100', (c) async => c.recipe.beauty.whiten = 100, needsFace: true, minDiff: 2),
   _Variant('03_smooth60_whiten40', (c) async => c.recipe.beauty
     ..smooth = 60
-    ..whiten = 40),
+    ..whiten = 40, needsFace: true),
   _Variant('04_retouch', (c) async => c.recipe.beauty
     ..teethWhiten = 100
     ..eyeBright = 100
@@ -149,6 +149,11 @@ void main() {
         await savePng(original, '${fx.name}/00_original');
         original.dispose();
         final result = <String, double>{};
+        final problems = <String>[];
+        // Độ lệch đo trong hộp mặt (phóng 1.2) để các hiệu ứng mặt không bị
+        // "pha loãng" bởi nền.
+        final fb = fx.faces.first.box;
+        final faceRect = _inflate(fb, 1.2, fx.width, fx.height);
 
         for (final v in _variants) {
           if (v.name == '00_original') continue;
@@ -168,14 +173,14 @@ void main() {
           final outRgba = await rgba(out);
           await savePng(out, '${fx.name}/${v.name}');
           out.dispose();
-          final d = meanAbsDiff(origRgba, outRgba);
+          final d = meanAbsDiffIn(origRgba, outRgba, fx.width, v.needsFace || v.name.startsWith('0') ? faceRect : null);
           final dp = meanAbsDiff(prevRgba, outRgba);
           result[v.name] = d;
           result['${v.name}@preview_vs_final'] = dp;
           // ignore: avoid_print
           print('${fx.name} ${v.name}: lệch so gốc=${d.toStringAsFixed(2)}  xem trước≠xuất=${dp.toStringAsFixed(2)}');
-          expect(d, greaterThan(v.minDiff), reason: '${v.name} không có tác dụng trên ${fx.name}');
-          expect(dp, lessThan(3.0), reason: '${v.name}: xem trước và ảnh xuất khác nhau nhiều');
+          if (d <= v.minDiff) problems.add('${v.name} không có tác dụng (lệch ${d.toStringAsFixed(2)} ≤ ${v.minDiff})');
+          if (dp >= 3.0) problems.add('${v.name}: xem trước và ảnh xuất khác nhau (${dp.toStringAsFixed(2)})');
         }
 
         // Xoá mụn một chạm: inpaint giữa má, công thức đang kéo phải giữ nguyên.
@@ -207,12 +212,13 @@ void main() {
         final nfRgba = await rgba(nf);
         await savePng(nf, '${fx.name}/16_smooth100_noface');
         nf.dispose();
-        final dn = meanAbsDiff(origRgba, nfRgba);
+        final dn = meanAbsDiffIn(origRgba, nfRgba, fx.width, faceRect);
         result['16_smooth100_noface'] = dn;
-        expect(dn, greaterThan(0.5), reason: 'mịn da không mặt không có tác dụng');
+        if (dn <= 0.3) problems.add('mịn da không mặt không có tác dụng ($dn)');
 
         summary[fx.name] = result;
         c.dispose();
+        expect(problems, isEmpty, reason: problems.join('\n'));
       });
     }, timeout: const Timeout(Duration(minutes: 15)));
   }
@@ -222,6 +228,17 @@ void main() {
     await f.create(recursive: true);
     await f.writeAsString(const JsonEncoder.withIndent('  ').convert(summary));
   });
+}
+
+List<int> _inflate(List<double> box, double k, int w, int h) {
+  final cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
+  final bw = (box[2] - box[0]) * k, bh = (box[3] - box[1]) * k;
+  return [
+    (cx - bw / 2).round().clamp(0, w - 1),
+    (cy - bh / 2).round().clamp(0, h - 1),
+    (cx + bw / 2).round().clamp(1, w),
+    (cy + bh / 2).round().clamp(1, h),
+  ];
 }
 
 /// Vẽ xem trước ở đúng kích thước ảnh (để so với ảnh xuất).

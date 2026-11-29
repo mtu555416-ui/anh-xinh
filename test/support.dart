@@ -58,6 +58,21 @@ Future<ui.Image> imageFromRgbaBytes(Uint8List rgba, int w, int h) async {
   return frame.image;
 }
 
+/// Như [meanAbsDiff] nhưng chỉ trong hộp [box] = [l, t, r, b] (null = cả ảnh).
+double meanAbsDiffIn(Uint8List a, Uint8List b, int width, List<int>? box) {
+  if (box == null) return meanAbsDiff(a, b);
+  var sum = 0;
+  var n = 0;
+  for (var y = box[1]; y < box[3]; y++) {
+    for (var x = box[0]; x < box[2]; x++) {
+      final i = (y * width + x) * 4;
+      sum += (a[i] - b[i]).abs() + (a[i + 1] - b[i + 1]).abs() + (a[i + 2] - b[i + 2]).abs();
+      n += 3;
+    }
+  }
+  return n == 0 ? 0 : sum / n;
+}
+
 /// Độ lệch tuyệt đối trung bình trên các kênh RGB (0..255).
 double meanAbsDiff(Uint8List a, Uint8List b) {
   if (a.length != b.length) return 255;

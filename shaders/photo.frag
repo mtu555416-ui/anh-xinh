@@ -156,10 +156,10 @@ void main() {
       // vết), giữ nguyên mép mạnh (mí mắt, viền môi, bóng mũi).
       vec3 detail = c - blurred;
       float amp = abs(dot(detail, vec3(0.299, 0.587, 0.114)));
-      float edge = smoothstep(0.045, 0.14, amp);
+      float edge = smoothstep(0.055, 0.17, amp);
       float strength = smoothAmt * mask * (1.0 - edge);
       // Giữ lại 12% chi tiết ở mức tối đa để da không thành nhựa.
-      c = mix(c, blurred + detail * 0.12, strength);
+      c = mix(c, blurred + detail * 0.08, strength);
       // Mịn 100%: thêm chút sáng mềm (glow) ở vùng da.
       c = mix(c, blurred, 0.12 * strength);
     }
