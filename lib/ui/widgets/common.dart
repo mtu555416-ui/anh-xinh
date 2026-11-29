@@ -79,7 +79,7 @@ class ToolButton extends StatelessWidget {
     required this.onTap,
     this.selected = false,
     this.active = false,
-    this.width = 64,
+    this.width = 68,
   });
   final IconData icon;
   final String label;

@@ -270,8 +270,8 @@ void main() {
     float l = luma(c);
     vec3 sc = hsl2rgb(vec3(uF.x, 1.0, 0.5));
     vec3 hc = hsl2rgb(vec3(uF.z, 1.0, 0.5));
-    c += (sc - 0.5) * uF.y * (1.0 - l) * (1.0 - l);
-    c += (hc - 0.5) * uF.w * l * l;
+    c += (sc - 0.5) * uF.y * 0.4 * (1.0 - l) * (1.0 - l);
+    c += (hc - 0.5) * uF.w * 0.4 * l * l;
     c = clamp(c, 0.0, 1.0);
   }
 

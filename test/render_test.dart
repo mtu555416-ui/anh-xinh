@@ -80,31 +80,39 @@ final List<_Variant> _variants = [
     ..id = 'hanmin'
     ..strength = 50, minDiff: 0.5),
   _Variant('11_adjust', (c) async => c.recipe.adjust
-    ..exposure = 20
-    ..contrast = 25
-    ..saturation = 30
-    ..temperature = -20
-    ..highlights = -40
-    ..shadows = 40
-    ..sharpen = 50
-    ..clarity = 40
-    ..vignette = 50
-    ..grain = 30, minDiff: 2),
-  _Variant('12_hsl_curves_split', (c) async {
+    ..exposure = 10
+    ..contrast = 15
+    ..saturation = 15
+    ..temperature = -15
+    ..highlights = -30
+    ..shadows = 25
+    ..vignette = 40, minDiff: 2),
+  _Variant('11b_sharpen_clarity_grain', (c) async => c.recipe.adjust
+    ..sharpen = 60
+    ..clarity = 50
+    ..grain = 40, minDiff: 1),
+  _Variant('12a_hsl', (c) async {
     final a = c.recipe.adjust;
     a.hsl[0] = 60; // đỏ: xoay sắc
     a.hsl[1] = 40; // đỏ: tăng rực
-    a.hsl[7] = -30; // cam: giảm sáng
-    a.hsl[12] = -60; // lục: giảm sắc
+    a.hsl[5] = -40; // cam: giảm sáng
+    a.hsl[10] = -60; // lục: giảm rực
+    a.hsl[16] = 50; // lam: tăng rực
+  }, minDiff: 0.5),
+  _Variant('12b_curves', (c) async {
+    final a = c.recipe.adjust;
     a.curves[0]
       ..clear()
       ..addAll(const [CurvePoint(0, 0), CurvePoint(0.25, 0.18), CurvePoint(0.75, 0.85), CurvePoint(1, 1)]);
-    a
-      ..splitShadowHue = 220
-      ..splitShadowAmount = 50
-      ..splitHighlightHue = 40
-      ..splitHighlightAmount = 50;
+    a.curves[3]
+      ..clear()
+      ..addAll(const [CurvePoint(0, 0.08), CurvePoint(0.5, 0.52), CurvePoint(1, 0.95)]);
   }, minDiff: 1),
+  _Variant('12c_split', (c) async => c.recipe.adjust
+    ..splitShadowHue = 220
+    ..splitShadowAmount = 50
+    ..splitHighlightHue = 40
+    ..splitHighlightAmount = 50, minDiff: 1),
   _Variant('13_overlays_frame', (c) async {
     c.addText('Xin chào XiTu')
       ..style = TextStylePreset.neon
@@ -131,6 +139,7 @@ void main() {
   for (final fx in fixtures) {
     testWidgets('pipeline trên ${fx.name}', (tester) async {
       await tester.runAsync(() async {
+        await loadTestFonts();
         final shaders = await StudioShaders.load();
         final faceService = FixtureFaceService()..faces = fx.faces;
         final c = EditorController(

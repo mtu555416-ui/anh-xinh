@@ -393,7 +393,7 @@ class _EditorScreenState extends State<EditorScreen> {
               onTap: () => _selectTab(t.$1),
               behavior: HitTestBehavior.opaque,
               child: SizedBox(
-                width: 66,
+                width: 72,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

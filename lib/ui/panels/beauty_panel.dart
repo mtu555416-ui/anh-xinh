@@ -22,7 +22,7 @@ const List<_Item> _skinItems = [
   _Item('blemish', 'Xoá mụn', Icons.healing_rounded),
   _Item('teethWhiten', 'Trắng răng', Icons.sentiment_satisfied_alt_rounded),
   _Item('eyeBright', 'Sáng mắt', Icons.remove_red_eye_rounded),
-  _Item('darkCircles', 'Quầng thâm', Icons.visibility_off_rounded),
+  _Item('darkCircles', 'Quầng mắt', Icons.visibility_off_rounded),
 ];
 
 const List<_Item> _shapeItems = [

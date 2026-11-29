@@ -132,7 +132,7 @@ class QuickPanel extends StatelessWidget {
           height: 44,
           child: Center(
             child: Text(
-              'Một chạm: áp cả làm đẹp, trang điểm và filter. Chỉnh tiếp ở các tab khác.',
+              'Một chạm áp cả làm đẹp, trang điểm và filter — chỉnh tiếp ở các tab khác.',
               style: Ui.small,
               textAlign: TextAlign.center,
             ),

@@ -52,7 +52,7 @@ class _MakeupPanelState extends State<MakeupPanel> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(height: 100, child: _editor()),
+        SizedBox(height: _item == 'lip' ? 138 : 100, child: _editor()),
         ToolRow(
           children: [
             ToolButton(
@@ -136,25 +136,20 @@ class _MakeupPanelState extends State<MakeupPanel> {
       case 'lip':
         return Column(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: _colors(_lipColors, _m.lipColor, (c) => _m.lipColor = c, amount: _m.lipAmount, setAmount: (v) => _m.lipAmount = v),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Row(
-                    children: [
-                      for (final (i, l) in const [(0, 'Lì'), (1, 'Bóng'), (2, 'Nhoè')])
-                        Padding(
-                          padding: const EdgeInsets.only(left: 4),
-                          child: Chip2(label: l, selected: _m.lipStyle == i, onTap: () => _c.edit(() => _m.lipStyle = i)),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+            SizedBox(
+              height: 36,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (final (i, l) in const [(0, 'Lì'), (1, 'Bóng'), (2, 'Nhoè')])
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: Chip2(label: l, selected: _m.lipStyle == i, onTap: () => _c.edit(() => _m.lipStyle = i)),
+                    ),
+                ],
+              ),
             ),
+            _colors(_lipColors, _m.lipColor, (c) => _m.lipColor = c, amount: _m.lipAmount, setAmount: (v) => _m.lipAmount = v),
             _amount(_m.lipAmount, (v) => _m.lipAmount = v),
           ],
         );
